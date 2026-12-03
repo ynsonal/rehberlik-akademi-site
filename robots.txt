@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://rehberlikakademi.netlify.app/sitemap.xml

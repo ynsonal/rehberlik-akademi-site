@@ -1,0 +1,5 @@
+1) Bu klasörün tamamını (iç içe değil, doğrudan içeriğini) Netlify'a sürükleyip bırakın.
+2) Form bildirimlerini Netlify > Forms bölümünden açın.
+3) Alan adınız değiştiyse sitemap.xml ve robots.txt içindeki adresi güncelleyin.
+4) Hakkımda sayfasına ad, fotoğraf ve eğitim/sertifika ayrıntılarınızı ekleyin.
+5) Ücretli içerikler bu klasörde DEĞİLDİR; ayrı klasörde teslim edilir.
