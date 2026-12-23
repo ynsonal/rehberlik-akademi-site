@@ -48,12 +48,36 @@ document.addEventListener('DOMContentLoaded',()=>{
  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const art=document.querySelector('.hero-art'), covers=[...document.querySelectorAll('.shelf-item')];
  if(art&&covers.length>2){
-  const deck=document.createElement('div'); deck.className='deck';
-  [covers[1],covers[4],covers[0]].filter(Boolean).forEach(c=>{const a=c.cloneNode(false),i=c.querySelector('img').cloneNode();i.loading='eager';i.alt=c.querySelector('strong').textContent;a.className='';a.append(i);deck.append(a)});
-  // kapak resimleri yüklenemezse mevcut illüstrasyon kalır
-  const test=new Image(); test.onload=()=>{art.className='deck-wrap';art.replaceChildren(deck)}; test.src=covers[0].querySelector('img').getAttribute('src');
-  if(!calm)art.closest('.hero').addEventListener('pointermove',e=>{deck.style.setProperty('--ry',(e.clientX/innerWidth-.5)*28+'deg');deck.style.setProperty('--rx',(.5-e.clientY/innerHeight)*14+'deg')});
+  const ring=document.createElement('div'); ring.className='ring'; ring.tabIndex=0; ring.setAttribute('aria-label','Kaynak kapakları: sağa sola kaydırın');
+  const items=covers.map(c=>{const a=c.cloneNode(false),i=c.querySelector('img').cloneNode();i.loading='eager';i.alt=c.querySelector('strong').textContent;a.className='';a.append(i);ring.append(a);return a});
+  const nav=document.createElement('div'); nav.className='ring-nav';
+  nav.innerHTML='<button type="button" aria-label="Önceki">‹</button><span></span><button type="button" aria-label="Sonraki">›</button>';
+  let k=0,x=null,moved=false; const n=items.length;
+  const show=()=>{items.forEach((a,i)=>{let d=((i-k)%n+n)%n;if(d>n/2)d-=n;const m=Math.abs(d);
+    a.style.transform=`translateX(${d*48}%) translateZ(${-m*130}px) rotateY(${-d*24}deg)`;a.style.zIndex=10-m;a.style.opacity=m>2?0:1;a.style.pointerEvents=m>2?'none':'auto';a.tabIndex=d?-1:0});
+   nav.querySelector('span').textContent=items[k].querySelector('img').alt};
+  const go=d=>{k=(k+d+n)%n;show()};
+  const [prev,next]=nav.querySelectorAll('button'); prev.onclick=()=>go(-1); next.onclick=()=>go(1);
+  ring.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
+  ring.addEventListener('pointerdown',e=>{x=e.clientX;moved=false});
+  addEventListener('pointermove',e=>{if(x!==null&&Math.abs(e.clientX-x)>60){go(e.clientX<x?1:-1);x=e.clientX;moved=true}});
+  addEventListener('pointerup',()=>x=null); addEventListener('pointercancel',()=>x=null);
+  ring.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const i=items.indexOf(a);if(moved||i!==k){e.preventDefault();if(!moved){k=i;show()}}});
+  const test=new Image(); test.onload=()=>{art.className='ring-wrap';art.replaceChildren(ring,nav);show()}; test.src=items[0].querySelector('img').getAttribute('src');
  }
+ // İç sayfalar: renkli ikonlar, sayfa süsü, Instagram
+ const IG='https://www.instagram.com/rehberlikakademii/';
+ const icons=[[/kaygı|sakin|nefes|öfke/i,'🌿'],[/veli|aile|ebeveyn|ergen/i,'🏡'],[/dikkat|odak/i,'🎯'],[/deneme|analiz|test|net /i,'📊'],[/pano|seminer|atölye|öğretmen|PDR/i,'📌'],[/plan|program|koç|çalışma|görev/i,'🗓️'],[/danışman|görüşme/i,'💬']];
+ document.querySelectorAll('.tile,.articlecard,a.card').forEach(el=>{const h=el.querySelector('h3');if(!h)return;
+  const b=document.createElement('span');b.className='orb';b.setAttribute('aria-hidden','true');b.textContent=(icons.find(i=>i[0].test(h.textContent))||[0,'📘'])[1];
+  const old=el.querySelector('img.art');old?old.replaceWith(b):el.prepend(b)});
+ const head=document.querySelector('.pagehero .container');
+ if(head){const d=document.createElement('div');d.className='cube';d.setAttribute('aria-hidden','true');d.innerHTML='<i></i>'.repeat(6);head.append(d)}
+ const main=document.querySelector('main');
+ if(main){const sec=document.createElement('section');sec.className='ig';
+  sec.innerHTML=`<div class="container"><div><h2>Sorun mu var? Instagram’dan yaz.</h2><p>@rehberlikakademii</p></div><a class="btn" href="${IG}" target="_blank" rel="noopener">Instagram’da aç</a></div>`;main.append(sec)}
+ const foot=document.querySelector('.footgrid>div:last-child');
+ if(foot){const a=document.createElement('a');a.href=IG;a.target='_blank';a.rel='noopener';a.textContent='Instagram: @rehberlikakademii';foot.append(a)}
  if(calm)return;
  document.querySelectorAll('.card,.tile,.articlecard').forEach(el=>el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();el.style.setProperty('--mx',e.clientX-r.left+'px');el.style.setProperty('--my',e.clientY-r.top+'px')}));
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);setTimeout(()=>e.target.classList.remove('rise','in'),700)}}),{threshold:.12});
